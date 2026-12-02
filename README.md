@@ -4,6 +4,9 @@ MA Pullback Open detects long pullback candidates on closed candles. Use the
 TradingView indicator to inspect candidates on a chart and the Python CLI to
 apply the same rules to historical bars and export each decision for research.
 
+This is the Lite edition. A much more advanced version of the indicator is
+currently in development.
+
 A candidate starts with a previous close above its moving average. The next
 bar must reach the reference MA and close back above it. You can compare SMA
 and EMA settings and optionally require a close above a separate trend SMA, a
