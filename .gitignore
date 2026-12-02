@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+.env
+.env.*
+data/
+results/
+*.csv
+!examples/synthetic_ohlcv.csv
+.DS_Store
+Thumbs.db

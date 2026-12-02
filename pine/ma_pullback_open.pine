@@ -1,0 +1,39 @@
+//@version=6
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 LuckyWallets
+indicator("MA Pullback Open", overlay=true)
+
+maKind = input.string("SMA", "Reference MA type", options=["SMA", "EMA"])
+length = input.int(30, "Reference MA length", minval=1, maxval=500)
+useTrend = input.bool(false, "Require close above trend SMA")
+trendLength = input.int(150, "Trend SMA length", minval=1, maxval=500)
+useSlope = input.bool(false, "Require rising reference MA")
+bullishOnly = input.bool(false, "Require bullish candle")
+useAtrLimit = input.bool(false, "Limit close distance by ATR")
+atrLength = input.int(14, "ATR length", minval=1, maxval=500)
+maxAtr = input.float(1.0, "Maximum ATR distance", minval=0.0)
+
+sma = ta.sma(close, length)
+ema = ta.ema(close, length)
+reference = maKind == "SMA" ? sma : ema
+trend = ta.sma(close, trendLength)
+atr = ta.atr(atrLength)
+
+ready = not na(reference[1]) and (not useTrend or not na(trend)) and (not useAtrLimit or not na(atr))
+fromAbove = ready and close[1] > reference[1]
+touched = ready and low <= reference
+reclaimed = ready and close > reference
+trendPass = not useTrend or close > trend
+slopePass = not useSlope or reference > reference[1]
+candlePass = not bullishOnly or close > open
+distancePass = not useAtrLimit or close - reference <= maxAtr * atr
+signal = barstate.isconfirmed and fromAbove and touched and reclaimed and trendPass and slopePass and candlePass and distancePass
+
+// Ordered diagnostics are shared with the research CLI.
+reason = not ready ? 1 : not fromAbove ? 2 : not touched ? 3 : not reclaimed ? 4 : not trendPass ? 5 : not slopePass ? 6 : not candlePass ? 7 : not distancePass ? 8 : 0
+plot(reference, "Reference MA", color=color.blue)
+plot(useTrend ? trend : na, "Trend SMA", color=color.gray)
+plot(signal ? 1 : 0, "Pullback signal", display=display.data_window)
+plot(barstate.isconfirmed ? reason : na, "Decision code", display=display.data_window)
+plotshape(signal, title="Long pullback", style=shape.triangleup, location=location.belowbar, color=color.teal, size=size.tiny)
+alertcondition(signal, title="Confirmed long pullback", message="MA Pullback Open: confirmed long pullback on {{ticker}} ({{interval}})")
